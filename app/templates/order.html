@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Order #{{ order.id }}</h1>
+  <p>
+    {{ order.customer }}
+    <span class="mono">{{ order.phone }}</span>
+    <span class="badge {{ 'ok' if order.status == 'delivered' else ('danger' if order.status == 'failed' else 'neutral') }}">{{ order.status.replace('_', ' ') }}</span>
+  </p>
+</div>
+
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><h2>The run</h2></div>
+    <dl class="facts">
+      <div><dt>Pick up from</dt><dd>{{ order.pickup }}</dd></div>
+      <div><dt>Deliver to</dt><dd>{{ order.dropoff }}</dd></div>
+      <div><dt>Fee</dt><dd class="mono">EGP {{ "%.2f"|format(order.fee_cents / 100) }}</dd></div>
+      <div><dt>Placed</dt><dd class="mono">{{ order.placed_at.replace('T', ' ') }}</dd></div>
+      {% if order.picked_up_at %}<div><dt>Picked up</dt><dd class="mono">{{ order.picked_up_at.replace('T', ' ') }}</dd></div>{% endif %}
+      {% if order.delivered_at %}<div><dt>Delivered</dt><dd class="mono">{{ order.delivered_at.replace('T', ' ') }}</dd></div>{% endif %}
+      {% if order.failed_at %}<div><dt>Failed</dt><dd class="mono">{{ order.failed_at.replace('T', ' ') }}</dd></div>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Driver</h2></div>
+    {% if driver %}
+    <p class="driver-line">{{ driver.name }} <span class="mono">{{ driver.phone }}</span></p>
+    {% else %}
+    <p class="empty">Nobody assigned yet.</p>
+    {% endif %}
+
+    {% if order.status == 'new' %}
+    <form method="post" action="{{ url_for('assign', order_id=order.id) }}" class="stack">
+      <label>Assign to
+        <select name="driver_id">
+          {% for row in drivers %}
+          <option value="{{ row.id }}">{{ row.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Assign driver</button>
+    </form>
+    {% endif %}
+
+    <div class="actions">
+      {% for status in next_statuses %}
+      <form method="post" action="{{ url_for('set_status', order_id=order.id) }}">
+        <input type="hidden" name="status" value="{{ status }}">
+        <button type="submit" class="{{ '' if status != 'failed' else 'ghost' }}">
+          Mark {{ status.replace('_', ' ') }}
+        </button>
+      </form>
+      {% endfor %}
+      {% if order.status == 'failed' %}
+      <form method="post" action="{{ url_for('reopen', order_id=order.id) }}">
+        <button type="submit" class="ghost">Back in the queue</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

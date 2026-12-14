@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Board</h1>
+  <p>{{ today }} &middot; {{ summary.orders }} orders &middot; {{ summary.delivered }} delivered &middot; {{ summary.unassigned }} waiting for a driver</p>
+</div>
+
+<div class="filters">
+  <a class="btn" href="{{ url_for('new_order') }}">New order</a>
+</div>
+
+<div class="board">
+  {% for status, label in [('new', 'Waiting'), ('assigned', 'Assigned'), ('picked_up', 'On the road'), ('delivered', 'Delivered'), ('failed', 'Failed')] %}
+  <section class="lane lane-{{ status }}">
+    <h2>{{ label }} <span class="count">{{ columns[status]|length }}</span></h2>
+    {% for row in columns[status] %}
+    <article class="ticket">
+      <div class="ticket-head">
+        <a class="who" href="{{ url_for('order', order_id=row.id) }}">#{{ row.id }} {{ row.customer }}</a>
+      </div>
+      <p class="route">{{ row.pickup }} <span class="arrow">&rarr;</span> {{ row.dropoff }}</p>
+      <p class="meta">
+        <span class="mono">{{ row.placed_at[11:16] }}</span>
+        <span class="mono">EGP {{ "%.2f"|format(row.fee_cents / 100) }}</span>
+        {% if row.driver_name %}<span class="badge neutral">{{ row.driver_name }}</span>{% endif %}
+      </p>
+      <div class="ticket-actions">
+        {% if status == 'new' %}
+        <form method="post" action="{{ url_for('assign', order_id=row.id) }}" class="assign">
+          <input type="hidden" name="next" value="{{ url_for('board') }}">
+          <select name="driver_id">
+            {% for item in drivers %}
+            <option value="{{ item.driver.id }}" {{ 'disabled' if item.load }}>{{ item.driver.name }}{{ ' (busy)' if item.load }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="small">Assign</button>
+        </form>
+        {% elif status == 'assigned' %}
+        <form method="post" action="{{ url_for('set_status', order_id=row.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('board') }}">
+          <input type="hidden" name="status" value="picked_up">
+          <button type="submit" class="small">Picked up</button>
+        </form>
+        {% elif status == 'picked_up' %}
+        <form method="post" action="{{ url_for('set_status', order_id=row.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('board') }}">
+          <input type="hidden" name="status" value="delivered">
+          <button type="submit" class="small">Delivered</button>
+        </form>
+        {% elif status == 'failed' %}
+        <form method="post" action="{{ url_for('reopen', order_id=row.id) }}">
+          <button type="submit" class="small ghost">Back in the queue</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <p class="empty">Nothing here.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

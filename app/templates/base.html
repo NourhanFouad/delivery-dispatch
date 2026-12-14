@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dispatch{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('board') }}">Dispatch</a>
+      <nav class="nav">
+        <a href="{{ url_for('board') }}" class="{{ 'active' if request.endpoint in ('board', 'order') }}">Board</a>
+        <a href="{{ url_for('drivers') }}" class="{{ 'active' if request.endpoint == 'drivers' }}">Drivers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Demonstration build: sample orders, no maps, no driver app, no live tracking.
+  </footer>
+</body>
+</html>

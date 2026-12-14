@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>New order</h1>
+  <p>Where to pick up, where it goes, and the delivery fee the customer pays.</p>
+</div>
+
+<section class="card narrow">
+  <form method="post" class="stack">
+    <label>Customer <input name="customer" value="{{ request.form.get('customer', '') }}" required></label>
+    <label>Phone <input name="phone" value="{{ request.form.get('phone', '') }}" required></label>
+    <label>Pick up from <input name="pickup" value="{{ request.form.get('pickup', '') }}" required></label>
+    <label>Deliver to <input name="dropoff" value="{{ request.form.get('dropoff', '') }}" required></label>
+    <label>Delivery fee (EGP) <input name="fee" inputmode="decimal" value="{{ request.form.get('fee', '') }}" placeholder="35.00"></label>
+    <div class="actions">
+      <button type="submit">Put on the board</button>
+      <a class="btn ghost" href="{{ url_for('board') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

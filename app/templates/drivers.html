@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Drivers</h1>
+  <p>{{ rows|length }} drivers &middot; {{ today }} &middot; cash taken on delivered orders</p>
+</div>
+
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><h2>Today</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Driver</th><th>Phone</th><th>On the road</th><th class="right">Delivered</th><th class="right">Cash</th></tr></thead>
+        <tbody>
+          {% for item in rows %}
+          <tr>
+            <td>{{ item.driver.name }}</td>
+            <td class="mono">{{ item.driver.phone }}</td>
+            <td>{% if item.load %}#{{ item.load[0].id }} {{ item.load[0].customer }}{% else %}<span class="muted">free</span>{% endif %}</td>
+            <td class="right mono">{{ item.cash.deliveries }}</td>
+            <td class="right mono">EGP {{ "%.2f"|format(item.cash.cash_cents / 100) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Add a driver</h2></div>
+    <form method="post" class="stack">
+      <label>Name <input name="name" required placeholder="Hossam Adel"></label>
+      <label>Phone <input name="phone" required placeholder="0100 111 2233"></label>
+      <button type="submit">Add driver</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
